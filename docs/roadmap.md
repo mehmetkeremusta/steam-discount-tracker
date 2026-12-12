@@ -15,10 +15,10 @@ Sahibi: ortak (Kerem + Bilal) · Son güncelleme: 2026-12-12
 
 **Bağımlılık:** Yok.
 
-- [ ] "İyi indirim" tanımı (Bilal). Sonucu `intent.md` terimler bölümüne de işlenir.
+- [x] "İyi indirim" tanımı (Bilal). Sonucu `intent.md` terimler bölümüne de işlenir. → Hibrit kural tanımı (`DEC-014`, `intent.md`).
 - [x] Veri depolama: ücretsiz PostgreSQL mi, CSV/Parquet snapshot mı (Kerem). → Neon PostgreSQL (`DEC-009`).
 - [x] Zamanlama: GitHub Actions cron mı, başka ücretsiz seçenek mi (Kerem). → GitHub Actions cron (`DEC-010`).
-- [x] Takip edilecek oyun listesinin nasıl belirleneceği (Kerem, Bilal görüş verir). → Hibrit 100–200 oyun (`DEC-012`, Bilal görüşü PR'da).
+- [x] Takip edilecek oyun listesinin nasıl belirleneceği (Kerem, Bilal görüş verir). → İlk testte 100–200 (`DEC-012`), modelleme öncesi 1.000–2.000 / ~1.500 tür dağılımlı oyun (`DEC-015`).
 - [x] Site teknolojisi ve barındırma (Kerem). → Statik ön-derleme + Cloudflare Pages (`DEC-013`).
 - [x] Tarihsel fiyat verisi kaynağı araştırması (Kerem): `TR` desteği, kapsanan tarih aralığı, oyun kapsamı, API koşulları, limitler, ücretsiz kullanım şartları, kullanım izinleri. Ücretli servis gerekirse kullanıcı onayı alınır. → IsThereAnyDeal API v2 canlı doğrulandı (`DEC-011`).
 
