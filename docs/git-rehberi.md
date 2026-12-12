@@ -1,6 +1,6 @@
 # git-rehberi.md: Projeye özel Git rehberi
 
-Sahibi: ortak (Kerem + Bilal) · Son güncelleme: 11-12-2026
+Sahibi: ortak (Kerem + Bilal) · Son güncelleme: 12-12-2026
 
 **Kritik kurallar**
 - `main`'e doğrudan commit veya push yok. Herkes kendi branch'inde çalışır, iş bitince PR açar.
@@ -14,8 +14,8 @@ Komutlar Windows PowerShell'de çalışır. Oturum başı ve sonu adımları `.a
 ## İlk kurulum
 
 ```powershell
-git clone <repo-adresi>        # TODO: repo açılınca adres yazılacak
-cd <repo-klasörü>
+git clone https://github.com/mehmetkeremusta/steam-discount-tracker.git
+cd steam-discount-tracker
 git config user.name "Ad Soyad"
 git config user.email "mail@ornek.com"
 ```

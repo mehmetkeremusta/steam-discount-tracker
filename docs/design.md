@@ -1,6 +1,6 @@
 # design.md: Mimari ve teknik tasarım
 
-Sahibi: Kerem · Son güncelleme: 2026-12-11
+Sahibi: Kerem · Son güncelleme: 2026-12-12
 
 **Kritik kurallar**
 - Bu dosya "nasıl?" sorusunu yanıtlar. Neden: `intent.md`. Veri yapısı: `SCHEMA.md`. Şema ayrıntıları burada tekrar edilmez.
@@ -10,21 +10,21 @@ Sahibi: Kerem · Son güncelleme: 2026-12-11
 
 ## Mimari ve veri akışı
 
-Diyagram karar bağımsızdır. "Depolama" ve "Zamanlayıcı" kutuları seçilen teknolojiyle doldurulacaktır.
+Diyagram seçilen mimariyi ve veri akışını gösterir (`DEC-009`..`DEC-013`).
 
 ```mermaid
 flowchart LR
-    SCH["Zamanlayıcı<br/>(TODO: karar bekliyor)"] -->|tetikler| COL["collector/<br/>Steam Store çağrıları"]
+    SCH["GitHub Actions cron<br/>(DEC-010)"] -->|tetikler| COL["collector/<br/>Steam Store çağrıları"]
     STEAM["Steam Store<br/>herkese açık endpoint'ler"] -->|fiyat yanıtı| COL
     COL -->|geçerli kayıt| PIPE["pipeline/<br/>temizleme + veri kalitesi"]
     COL -->|hatalı veya eksik yanıt| ERR["ingestion_errors"]
-    PIPE -->|games, price_history,<br/>collection_runs| DB[("Depolama<br/>TODO: karar bekliyor")]
+    PIPE -->|games, price_history,<br/>collection_runs| DB[("Neon PostgreSQL<br/>(DEC-009)")]
     PIPE -->|hata| ERR
     ERR --> DB
-    HIST["Harici tarihsel veri<br/>(koşullu, roadmap Aşama 4)"] -.->|tek seferlik aktarım| PIPE
+    HIST["IsThereAnyDeal API v2<br/>(Aşama 4, DEC-011)"] -.->|tek seferlik aktarım| PIPE
     DB -->|okur| NB["notebooks/ ve analysis/<br/>Bilal"]
     NB -->|discount_scores<br/>yazma yolu: TODO| DB
-    DB -->|okur| WEB["web/<br/>backend + frontend<br/>TODO: karar bekliyor"]
+    DB -->|günlük statik export| WEB["web/<br/>Statik site + Cloudflare Pages<br/>(DEC-013)"]
 ```
 
 **Akış özeti:**
@@ -42,10 +42,10 @@ Tablo tanımları, anahtarlar ve veri kuralları: [`SCHEMA.md`](SCHEMA.md).
 |---|---|---|
 | Collector (`collector/`) | Kerem | Steam endpoint'lerine istek atar, ham yanıtı pipeline'a verir |
 | Pipeline (`pipeline/`) | Kerem | Fiyat ve para birimi temizleme, veri kalitesi kontrolü, veritabanına yazma |
-| Depolama (`db/`) | Kerem | Şema uygulaması, bağlantı. Tür TODO: karar bekliyor |
+| Depolama (`db/`) | Kerem | Şema uygulaması, bağlantı (Neon PostgreSQL, `DEC-009`) |
 | Analiz (`notebooks/`, `analysis/`) | Bilal | EDA, skor ve model. Ham veriye dokunmaz |
-| Web (`web/`) | Kerem | Veriyi ve skoru gösterir. Teknoloji TODO: karar bekliyor |
-| Zamanlayıcı | Kerem | Collector'ı düzenli çalıştırır. Seçenek TODO: karar bekliyor |
+| Web (`web/`) | Kerem | Veriyi ve skoru gösterir (statik ön-derleme + Cloudflare Pages, `DEC-013`) |
+| Zamanlayıcı | Kerem | Collector'ı düzenli çalıştırır (GitHub Actions cron, `DEC-010`) |
 
 ## Teknoloji seçimleri
 
@@ -56,15 +56,16 @@ Tablo tanımları, anahtarlar ve veri kuralları: [`SCHEMA.md`](SCHEMA.md).
 | Test | `pytest` | Ekip kararı | Onaylandı |
 | Analiz | pandas, notebook | Bilal'in çalışma biçimi | Onaylandı |
 | Loglama | Python `logging` | Standart kütüphane, ek bağımlılık yok | Onaylandı |
-| Veri kaynağı | Steam Store herkese açık endpoint'leri | API anahtarı gerekmiyor, ücretsiz | Yöntem onaylı, endpoint davranışı TODO: doğrulanmalı |
-| Depolama | TODO: karar bekliyor | PostgreSQL ücretsiz katman ile CSV/Parquet snapshot karşılaştırılacak | Karar bekliyor |
-| Zamanlama | TODO: karar bekliyor | GitHub Actions cron ve diğer ücretsiz seçenekler | Karar bekliyor |
-| Site | TODO: karar bekliyor | Ücretsiz barındırma seçenekleri araştırılacak | Karar bekliyor |
-| Harici tarihsel veri | TODO: karar bekliyor | Roadmap Aşama 1 araştırmasına bağlı | Karar bekliyor |
+| Veri kaynağı | Steam Store herkese açık endpoint'leri | API anahtarı gerekmiyor, ücretsiz (`cc=tr` → MENA-USD canlı doğrulandı) | Onaylandı |
+| Depolama | Neon PostgreSQL (Free) | 1 GB, kart yok, auto-sleep/wake, tam SQL (`DEC-009`) | Onaylandı (PR ile) |
+| Zamanlama | GitHub Actions cron | Public repoda sınırsız, doğrudan `uv` ile çalışır (`DEC-010`) | Onaylandı (PR ile) |
+| Site | Statik ön-derleme + Cloudflare Pages (Free) | Sınırsız statik trafik, uyku yok, DB'ye yük binmez (`DEC-013`) | Onaylandı (PR ile) |
+| Harici tarihsel veri | IsThereAnyDeal (ITAD) API v2 | `country=TR` ve Steam (`shop=61`) canlı doğrulandı, ücretsiz (`DEC-011`) | Onaylandı (PR ile) |
 
-**Steam endpoint bilgisi (resmî doğrulama yok):**
-- Steam Store endpoint'leri (`appdetails` gibi) resmî olarak belgelenmemiştir, kararlılık varsayılmaz.
-- Şu iddialar henüz doğrulanmadı, ilk collector testinde gözlemlenecek: tek istekte tek ülke döner, `filters=price_overview` ile birden fazla `appids` sorgulanabilir, yaklaşık 200 istek / 5 dakika / IP sınırı vardır. Hepsi TODO: doğrulanmalı. Doğrulanmadan resmî limit gibi yazılmaz.
+**Steam endpoint bilgisi (resmî doğrulama yok, canlı gözlem: 2026-12-12):**
+- Steam Store endpoint'leri (`appdetails`, `featuredcategories`) resmî olarak belgelenmemiştir, kararlılık varsayılmaz.
+- 2026-12-12 canlı testinde doğrulananlar: `cc=tr` sorgusu `currency: "USD"` (MENA-USD) ve `initial`/`final` alanlarını sent cinsinden tamsayı döner; `filters=price_overview` ile birden fazla `appids` tek istekte sorgulanabilir (`1091500,1245620,292030`); `featuredcategories/?cc=tr` anahtarsız çalışır (bazı kalemler paket/bundle olabileceğinden `type` kontrolü gerekir).
+- Hâlâ doğrulanmayan: yaklaşık 200 istek / 5 dakika / IP hız sınırı topluluk gözlemidir, resmî limit gibi koda sabitlenmez (TODO: doğrulanmalı).
 - Kullanım koşulları ve `robots.txt` kurallarına uyulur.
 
 Ücretsiz servis seçilirken şunlar araştırılıp `DECISIONS.md` kaydına yazılır: kullanım limiti, aylık istek veya işlem sınırı, uykuya geçme ve kota kısıtları, kart bilgisi gerekliliği, ücretlendirmeye geçme ihtimali.

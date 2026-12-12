@@ -1,6 +1,6 @@
 # roadmap.md: Plan
 
-Sahibi: ortak (Kerem + Bilal) · Son güncelleme: 2026-12-11
+Sahibi: ortak (Kerem + Bilal) · Son güncelleme: 2026-12-12
 
 **Kritik kurallar**
 - Bu dosya planı tutar, anlık durumu tutmaz. Güncel ilerleme `memory/kerem.md` ve `memory/bilal.md` dosyalarındadır.
@@ -16,11 +16,11 @@ Sahibi: ortak (Kerem + Bilal) · Son güncelleme: 2026-12-11
 **Bağımlılık:** Yok.
 
 - [ ] "İyi indirim" tanımı (Bilal). Sonucu `intent.md` terimler bölümüne de işlenir.
-- [ ] Veri depolama: ücretsiz PostgreSQL mi, CSV/Parquet snapshot mı (Kerem).
-- [ ] Zamanlama: GitHub Actions cron mı, başka ücretsiz seçenek mi (Kerem).
-- [ ] Takip edilecek oyun listesinin nasıl belirleneceği (Kerem, Bilal görüş verir).
-- [ ] Site teknolojisi ve barındırma (Kerem).
-- [ ] Tarihsel fiyat verisi kaynağı araştırması (Kerem): `TR` desteği, kapsanan tarih aralığı, oyun kapsamı, API koşulları, limitler, ücretsiz kullanım şartları, kullanım izinleri. Ücretli servis gerekirse kullanıcı onayı alınır.
+- [x] Veri depolama: ücretsiz PostgreSQL mi, CSV/Parquet snapshot mı (Kerem). → Neon PostgreSQL (`DEC-009`).
+- [x] Zamanlama: GitHub Actions cron mı, başka ücretsiz seçenek mi (Kerem). → GitHub Actions cron (`DEC-010`).
+- [x] Takip edilecek oyun listesinin nasıl belirleneceği (Kerem, Bilal görüş verir). → Hibrit 100–200 oyun (`DEC-012`, Bilal görüşü PR'da).
+- [x] Site teknolojisi ve barındırma (Kerem). → Statik ön-derleme + Cloudflare Pages (`DEC-013`).
+- [x] Tarihsel fiyat verisi kaynağı araştırması (Kerem): `TR` desteği, kapsanan tarih aralığı, oyun kapsamı, API koşulları, limitler, ücretsiz kullanım şartları, kullanım izinleri. Ücretli servis gerekirse kullanıcı onayı alınır. → IsThereAnyDeal API v2 canlı doğrulandı (`DEC-011`).
 
 ## Aşama 2: Şema onayı
 
