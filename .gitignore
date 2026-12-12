@@ -1,0 +1,34 @@
+# Gizli bilgiler (asla commit'leme)
+.env
+.env.*
+!.env.example
+
+# Ham veri ve snapshot'lar (büyük dosyalar Git'e girmez)
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Sanal ortam (uv / venv)
+.venv/
+venv/
+
+# Test, lint ve kapsam çıktıları
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# İşletim sistemi ve editör
+.DS_Store
+Thumbs.db
+.idea/
