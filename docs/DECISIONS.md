@@ -1,6 +1,6 @@
 # DECISIONS.md: Karar günlüğü
 
-Sahibi: ortak (Kerem + Bilal) · Son güncelleme: 2026-12-11
+Sahibi: ortak (Kerem + Bilal) · Son güncelleme: 2026-12-12
 
 **Kritik kurallar**
 - Kayıtlar silinmez. Değişen karar için eski kayıt korunur, durumu `Değiştirildi` yapılır ve yeni kayda bağlantı verilir.
@@ -91,4 +91,49 @@ Sahibi: ortak (Kerem + Bilal) · Son güncelleme: 2026-12-11
 - **Değerlendirilen seçenekler:** Yalnızca kendi toplanan veri, harici tarihsel veriyle destekleme.
 - **Karar ve gerekçe:** Harici kaynak araştırması roadmap Aşama 1'de yapılır, uygulanabilir ve ücretsiz bir kaynak çıkarsa aktarım Aşama 4'te yapılır. Çıkmazsa neden buraya yeni bir kayıt olarak yazılır. Ücretli servis kullanıcı onayı olmadan seçilmez.
 - **Ödünler:** Araştırma sonucuna kadar Aşama 6 için gerekli veri birikimi belirsiz.
+- **Durum:** Kabul edildi
+
+## DEC-009: Veri depolama olarak Neon PostgreSQL (Free)
+
+- **Tarih:** 2026-12-12
+- **Bağlam:** `games`, `price_history`, `collection_runs`, `ingestion_errors` ve `discount_scores` tabloları için ücretsiz, idempotent yazmayı (`ON CONFLICT DO NOTHING`) destekleyen ve iki kişinin kolayca erişebileceği bir depolama gerekiyor.
+- **Değerlendirilen seçenekler:** Neon PostgreSQL (Free), Supabase PostgreSQL (Free — 500 MB, 7 gün düşük aktivitede manuel `pause`), Render PostgreSQL (Free — 30 gün sonra otomatik silinir, elendi), yalnızca CSV/Parquet snapshot.
+- **Karar ve gerekçe:** Neon PostgreSQL (Free). Tam PostgreSQL desteği (`JSONB`, `UNIQUE`, `ON CONFLICT DO NOTHING`) sağlar ve Bilal için salt-okunur (read-only) kullanıcı açılabilir. Servis kısıtları (kontrol: 2026-12-12): 1 GB depolama/proje, 100 CU-saat/ay (~400 saat @ 0.25 CU), 5 GB/ay egress; 5 dk boşta kalınca otomatik *scale-to-zero* (yeni sorguda yüzlerce ms içinde otomatik uyanır, manuel açma gerekmez); kart bilgisi gerekmez; kota aşımında sürpriz fatura çıkmaz, bağlantı/yazma durur (Pro plan $19+/ay).
+- **Ödünler:** İlk istekte birkaç yüz ms uyanma (cold start) gecikmesi yaşanır. Kota izlenmelidir.
+- **Durum:** Kabul edildi
+
+## DEC-010: Zamanlama olarak GitHub Actions cron
+
+- **Tarih:** 2026-12-12
+- **Bağlam:** Collector'ın günlük düzenli çalışması gerekiyor. Repo Public olarak açıldı (`mehmetkeremusta/steam-discount-tracker`).
+- **Değerlendirilen seçenekler:** GitHub Actions `schedule` (cron), Cloudflare Workers Cron (10 ms CPU limiti ve Python collector çalıştıramama nedeniyle uygun değil), harici HTTP cron (cron-job.org — yalnızca tetikleyici).
+- **Karar ve gerekçe:** GitHub Actions `schedule` (cron). Python collector `uv` ile doğrudan çalıştırılır ve çalışma logları saklanır. Servis kısıtları (kontrol: 2026-12-12): Public repoda standart runner'larda dakika limiti yok (ücretsiz); kart bilgisi gerekmez; ücretlendirme riski yok (repo Public kaldığı sürece). Saat başı yoğunluğundan kaçınmak için küsuratlı bir UTC saati seçilir.
+- **Ödünler:** Public repoda 60 gün boyunca kod commit'i atılmazsa GitHub zamanlanmış workflow'ları otomatik kapatır; proje durgunlaşırsa harici ücretsiz tetikleyici (`workflow_dispatch`) eklenebilir. Cron 5–30 dk gecikmeli tetiklenebilir.
+- **Durum:** Kabul edildi
+
+## DEC-011: Tarihsel fiyat verisi kaynağı olarak IsThereAnyDeal (ITAD) API v2
+
+- **Tarih:** 2026-12-12
+- **Bağlam:** Steam Store API'nin fiyat geçmişi sağlamadığı doğrulandı (`DEC-008`). Aşama 4 için `TR` destekli, yasal ve ücretsiz bir harici kaynak araştırıldı.
+- **Değerlendirilen seçenekler:** IsThereAnyDeal (ITAD) API v2, SteamDB (public API yok, otomatik scraping ToS ile yasak — elendi), CheapShark (TR/MENA fiyatlandırması yok ve affiliate linki zorunlu, `intent.md` ile çelişir — elendi).
+- **Karar ve gerekçe:** IsThereAnyDeal API v2 (`source = 'itad'`). 2026-12-12 tarihinde `country=TR` ve `shops=61` (Steam) ile 2 oyun (`1091500`, `292030`) üzerinde canlı doğrulandı: 21 Kasım 2023 sonrası 64–65 fiyat değişim kaydı döndü, `USD` (MENA-USD) fiyatları Steam Store API ile birebir eşleşti ve alt birim tamsayı (`amountInt`) verdi. Servis kısıtları: ücretsiz, kart bilgisi gerekmez, ücretsiz API anahtarı `.env` içinde saklanır; hız limiti 3 günlük pencerede sezgisel takip edilir, kaynak atfı (attribution) beklenir. Aşama 4 uygulanacaktır.
+- **Ödünler:** ITAD günlük snapshot yerine yalnızca fiyat değişim olaylarını (event log) döner ve `timestamp` UTC dışındaki saat dilimiyle (`+01:00`) gelir (aktarımda UTC'ye çevrilir). 21 Kasım 2023 öncesi `TRY`, sonrası `USD` döner; analizde farklı para birimleri karıştırılmamalı ve event-log ile günlük snapshot farkı gözetilmelidir.
+- **Durum:** Kabul edildi
+
+## DEC-012: Başlangıç oyun listesi için hibrit strateji (100–200 oyun)
+
+- **Tarih:** 2026-12-12
+- **Bağlam:** `DEC-006` gereği ilk aşamada sınırlı oyun listesi ile başlanacak. API anahtarı gerektirmeyen, Türkiye'deki oyuncular için anlamlı ve indirim çeşitliliği yüksek bir liste gerekiyor.
+- **Değerlendirilen seçenekler:** Yalnızca manuel liste, yalnızca SteamSpy top 100, Steam Web API `ISteamChartsService` (API key gerektirir), hibrit kaynak (Steam `featuredcategories` + SteamSpy + manuel seed).
+- **Karar ve gerekçe:** 100–200 oyunluk hibrit başlangıç listesi: (1) Steam Store `featuredcategories/?cc=tr` (`top_sellers` ve `specials`, anahtarsız; 2026-12-12'de doğrulandı), (2) SteamSpy `top100in2weeks` ve `top100forever` (anahtarsız), (3) Kerem ve Bilal'in seçtiği 30–50 oyunluk çekirdek seed listesi. Kalıcı ücretsiz oyunlar (`is_free = true`) `DEC-005` gereği filtrelenir; paket/bundle (`type != game`) kayıtları ayıklanır.
+- **Ödünler:** Başlangıçta tüm Steam kataloğu kapsanmaz; oyun sayısı Backlog'da artırılır. Bilal'in analiz çeşitliliği görüşü doğrultusunda seed listesi genişletilebilir.
+- **Durum:** Kabul edildi
+
+## DEC-013: Site mimarisi ve barındırma olarak statik ön-derleme + Cloudflare Pages (Free)
+
+- **Tarih:** 2026-12-12
+- **Bağlam:** Aşama 8'de fiyat geçmişini ve "iyi fırsat" skorlarını gösteren ücretsiz bir web sitesi yayınlanacak. Kullanıcı hesabı veya yazma işlemi kapsam dışıdır (`intent.md`), veriler günde bir kez güncellenir.
+- **Değerlendirilen seçenekler:** Statik ön-derleme (JSON/SSG) + Cloudflare Pages (Free), GitHub Pages (Free — 100 GB/ay, ticari kullanım yasak), Vercel Hobby (100 GB/ay, yalnızca kişisel/ticari olmayan), Render Free Web Service (FastAPI — 15 dk boşta kalınca uyur, 30–60 sn uyanma gecikmesi).
+- **Karar ve gerekçe:** Statik ön-derleme + Cloudflare Pages (Free). Günlük collector ve skor çalışmasının ardından site verisi statik JSON/sayfa olarak üretilip yayınlanır; böylece ziyaretçi trafiği Neon veritabanının 100 CU-saat ve 5 GB egress kotasını tüketmez ve backend uyku gecikmesi yaşanmaz. Servis kısıtları (kontrol: 2026-12-12): statik varlıklarda sınırsız bant genişliği ve istek, 500 build/ay, 20.000 dosya/deploy; uyku yok; kart bilgisi gerekmez; ticari kullanım serbest; ücretlendirme riski düşük.
+- **Ödünler:** Site gerçek zamanlı değil, son günlük çalışma kadar günceldir. Frontend çerçeve/araç seçimi Aşama 8'de netleştirilir.
 - **Durum:** Kabul edildi
