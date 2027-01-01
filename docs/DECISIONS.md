@@ -137,3 +137,39 @@ Sahibi: ortak (Kerem + Bilal) · Son güncelleme: 2026-12-12
 - **Karar ve gerekçe:** Statik ön-derleme + Cloudflare Pages (Free). Günlük collector ve skor çalışmasının ardından site verisi statik JSON/sayfa olarak üretilip yayınlanır; böylece ziyaretçi trafiği Neon veritabanının 100 CU-saat ve 5 GB egress kotasını tüketmez ve backend uyku gecikmesi yaşanmaz. Servis kısıtları (kontrol: 2026-12-12): statik varlıklarda sınırsız bant genişliği ve istek, 500 build/ay, 20.000 dosya/deploy; uyku yok; kart bilgisi gerekmez; ticari kullanım serbest; ücretlendirme riski düşük.
 - **Ödünler:** Site gerçek zamanlı değil, son günlük çalışma kadar günceldir. Frontend çerçeve/araç seçimi Aşama 8'de netleştirilir.
 - **Durum:** Kabul edildi
+
+## DEC-014: "İyi indirim" (gerçek fırsat) tanımı olarak hibrit kural yaklaşımı
+
+- **Tarih:** 2026-12-12
+- **Bağlam:** Projenin temel sorusunu ("şimdi alınmaya değer mi?") yanıtlamak ve Aşama 6'daki `discount_scores` skoruna zemin hazırlamak için "iyi indirim" tanımı gerekiyor (roadmap Aşama 1).
+- **Değerlendirilen seçenekler:** (1) Yalnızca tarihî en düşük fiyata yakınlık, (2) Yalnızca son aylardaki medyan/tipik indirimli fiyata göre durum, (3) İkisinin birleşimi, (4) İndirim döngüsü tahmini.
+- **Karar ve gerekçe:** Tarihî en düşüğe yakınlık ile son aylardaki tipik/medyan fiyata göre iyileşmenin birleşimi (Bilal kararı). Bir indirimin gerçek fırsat sayılması için güncel fiyat hem tarihî en düşüğe yakın olmalı hem de yakın dönemdeki tipik indirimlerden daha avantajlı olmalıdır. İlk sürümde kural tabanlı uygulanır; sayısal eşikler ve pencere süresi Aşama 6 EDA sonrasında veriyle kalibre edilir. İndirim döngüsü tahmini bonus aşamaya (`Aşama 9`) bırakılmıştır. Terim tanımı: [`intent.md`](intent.md).
+- **Ödünler:** İki şart birlikte arandığı için eşikler dikkatli ayarlanmazsa "iyi fırsat" sayısı düşük kalabilir; kalibrasyon Aşama 6'da yapılacaktır.
+- **Durum:** Kabul edildi
+
+## DEC-015: Modelleme öncesi oyun listesinin tür dağılımlı 1.000–2.000 oyuna ölçeklenmesi
+
+- **Tarih:** 2026-12-12
+- **Bağlam:** `DEC-012` kapsamında seçilen 100–200 oyunluk liste Aşama 3'teki boru hattı kurulumu ve Steam/ITAD API limit testleri için uygundur, ancak analiz ve model eğitimi için yetersizdir (Bilal değerlendirmesi).
+- **Değerlendirilen seçenekler:** Tüm aşamaları 100–200 oyunla sürdürme, başlangıçtan itibaren 1.500 oyunla başlama, aşamalı geçiş (Aşama 3 testinde 100–200, modelleme aşaması öncesi 1.000–2.000 oyun).
+- **Karar ve gerekçe:** Aşamalı ölçekleme. Aşama 3'te boru hattı ve API limitleri `DEC-012` kapsamındaki 100–200 oyunla doğrulanır; modelleme ve kapsamlı analiz aşamasına geçilmeden önce liste 1.000–2.000 oyuna çıkarılır. Bilal'in önerdiği hedef ~1.500 oyunluk tür dağılımı: popüler oyunlar arasından 250 korku, 250 aksiyon/macera, 200 RPG, 200 simülasyon/strateji, 200 indie/platform/bulmaca, 100 yarış/spor, 100 görsel roman/anime, 100 çok oyunculu ve 100 rastgele + ekip seçimi.
+- **Ödünler:** 1.500 oyunun günlük toplama süresi, Steam/ITAD hız limitleri ve Neon PostgreSQL 1 GB depolama kotası üzerindeki etkisi Aşama 3 testlerinden sonra Kerem tarafından doğrulanmalıdır.
+- **Durum:** Kabul edildi
+
+## DEC-016: Tarihsel analizde USD/TRY ayrımı ve event-log serisinin günlükleştirilmesi
+
+- **Tarih:** 2026-12-12
+- **Bağlam:** `DEC-011` canlı testlerinde ITAD verisinin 21-11-2023 öncesi `TRY`, sonrası `USD` döndüğü ve yalnızca fiyat değişim olaylarını (*event log*) kaydettiği; kendi collector'ımızın ise günlük *snapshot* üreteceği belirlendi.
+- **Değerlendirilen seçenekler:** Para birimi için yalnızca `USD` dönemi vs `TRY` döneminin yüzdeler için kullanımı; event-log için kaynakları ayırma vs analizde günlük seriye genişletme.
+- **Karar ve gerekçe:** (1) Fiyat tutarı hesaplarında (tarihî en düşük fiyat, referans fiyat, farklar) yalnızca **21 Kasım 2023 sonrası `USD` (MENA-USD)** dönemi kullanılır. Eski `TRY` dönemindeki kayıtlar yalnızca indirim yüzdesi (`discount_percent`) ve indirim zamanlaması analizlerine dahil edilebilir. (2) Analiz katmanında (`notebooks/`, `analysis/`) ITAD event-log kayıtları bir sonraki fiyat değişimine kadar sabit varsayılarak günlük seriye doldurulur (forward-fill); böylece günlük snapshot verisiyle zaman ağırlıklı tutarlılık sağlanır. Veritabanındaki ham veri (`price_history`) değiştirilmez.
+- **Ödünler:** 2023 öncesi kur/enflasyon farkı nedeniyle eski fiyat tutarları doğrudan kullanılmaz; analiz kodunda dönem ve kaynak dönüşümü açıkça uygulanmalıdır.
+- **Durum:** Kabul edildi
+
+## DEC-017: Analiz için veri erişim biçimi (Parquet export + read-only SQL)
+
+- **Tarih:** 2026-12-12
+- **Bağlam:** Neon PostgreSQL (`DEC-009`) üzerinde tutulacak verilerin Bilal tarafından `notebooks/` ve `analysis/` çalışmalarında nasıl okunacağı belirlenmelidir.
+- **Değerlendirilen seçenekler:** Yalnızca salt-okunur (`read-only`) SQL bağlantısı, yalnızca Parquet dışa aktarım, ikisinin birlikte sağlanması.
+- **Karar ve gerekçe:** Hibrit erişim (Parquet export + read-only SQL). Düzenli EDA ve modelleme çalışmaları hız, tekrarlanabilirlik ve Neon CU-saat/egress kotasını korumak için periyodik Parquet dışa aktarımı üzerinden yürütülür; anlık veya güncel tablo kontrolleri gerektiğinde Neon üzerinde salt-okunur (`read-only`) SQL erişimi de sağlanır.
+- **Ödünler:** Kerem tarafında salt-okunur veritabanı kullanıcısının ve Parquet dışa aktarım akışının hazırlanması gerekir.
+- **Durum:** Kabul edildi

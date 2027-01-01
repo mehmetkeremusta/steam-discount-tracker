@@ -1,6 +1,6 @@
 # intent.md: Proje amacı
 
-Sahibi: Bilal · Son güncelleme: 2026-12-11
+Sahibi: Bilal · Son güncelleme: 2026-12-12
 
 **Kritik kurallar**
 - Bu dosyada teknik çözüm yazılmaz. Teknik tercihler için `design.md`, veri yapısı için `SCHEMA.md` dosyasına bak.
@@ -21,7 +21,7 @@ Türkiye'deki indirim avcısı oyuncu. Türkiye mağazası (`TR`) fiyatlarına b
 
 Sayısal hedefler henüz belirlenmedi. Aşağıdakiler hedef yönünü gösterir.
 
-- Site, takip edilen oyunlar için "iyi fırsat" yorumunu gösterir. TODO: karar bekliyor (hedef oyun sayısı).
+- Site, takip edilen oyunlar için "iyi fırsat" yorumunu gösterir. İlk API/boru hattı testi için 100–200 oyun, modelleme ve analiz aşamasına geçerken 1.000–2.000 (hedef ~1.500) tür dağılımlı oyun hedeflenir (`DEC-012`, `DEC-015`).
 - Fiyat toplama düzenli çalışır ve veri birikir. TODO: karar bekliyor (hedef başarı oranı ve süre).
 - "İyi fırsat" skoru, geçmiş veri üzerinde ölçülür. TODO: karar bekliyor (metrik ve eşik, Bilal belirleyecek).
 - Proje uçtan uca çalışır halde yayına alınır. TODO: karar bekliyor (tarih).
@@ -37,13 +37,13 @@ Sayısal hedefler henüz belirlenmedi. Aşağıdakiler hedef yönünü gösterir
 ## Terimler
 
 - **İndirim:** Steam'in bir oyun için taban fiyatın altında sunduğu geçici fiyat.
-- **Takip edilen oyun:** Fiyatı düzenli toplanan oyun. Liste kararı bekliyor. TODO: karar bekliyor.
-- **İyi indirim (gerçek fırsat):** TODO: karar bekliyor (Bilal).
+- **Takip edilen oyun:** Fiyatı düzenli toplanan oyun. İlk boru hattı ve API testi için 100–200 oyun (`DEC-012`), modelleme aşamasına geçerken 1.000–2.000 (hedef ~1.500) tür dağılımlı oyun (`DEC-015`).
+- **İyi indirim (gerçek fırsat):** Mevcut indirimli fiyatın hem oyunun tarihî en düşük fiyatına yakın olması hem de son aylardaki tipik (medyan/ortalama) indirimli fiyatlara göre belirgin biçimde daha iyi olması (`DEC-014`).
 
-  Aday yaklaşımlar:
-  - Mevcut fiyatın tarihî en düşük fiyata yakınlığı.
-  - Mevcut fiyatın son N günlük medyana göre durumu.
-  - İndirim döngüsü tahmini ("bir sonraki indirim ne zaman, ne kadar?").
+  Uygulama notları:
+  - İlk sürümde kural tabanlı skor (`discount_scores`) ile ölçülür; kesin sayısal eşikler ve pencere uzunluğu Aşama 6 EDA sonrasında veri üzerinde kalibre edilir.
+  - Fiyat tutarı karşılaştırmaları yalnızca `USD` dönemi (21 Kasım 2023 sonrası) üzerinde yapılır; indirim yüzdesi ve zamanlama analizlerinde `TRY` dönemi de değerlendirilebilir (`DEC-016`).
+  - İndirim döngüsü tahmini ("bir sonraki indirim ne zaman, ne kadar?") sonraki bonus aşamaya (`Aşama 9`) bırakılmıştır.
 
   Not: Steam taban fiyatı kendi belirlediği için klasik "şişirilmiş eski fiyat" tespiti sınırlıdır. Asıl değer "şimdi mi alayım, beklemeli miyim?" sorusudur.
 
@@ -51,5 +51,5 @@ Sayısal hedefler henüz belirlenmedi. Aşağıdakiler hedef yönünü gösterir
 
 - Ücretsiz araçlar önceliklidir. Ücretli servis, alternatifleri ve maliyeti sunulup kullanıcı onayı alınmadan kullanılmaz.
 - Ekip iki kişidir. Roller `AGENTS.md` ve görev dağılımında sabittir.
-- Steam Store API'nin fiyat geçmişi sağlamadığı varsayılıyor. TODO: doğrulanmalı. Doğruysa geçmiş veri toplayarak biriktirilir ve mümkünse harici kaynakla desteklenir. Bkz. `design.md`.
+- Steam Store API'nin fiyat geçmişi sağlamadığı doğrulandı; geçmiş veri toplayarak biriktirilir ve ücretsiz harici kaynak (`ITAD`, `DEC-011`) ile desteklenir. Bkz. `design.md`.
 - Süre kısıtı: TODO: karar bekliyor.
