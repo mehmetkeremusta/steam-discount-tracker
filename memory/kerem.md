@@ -21,12 +21,12 @@ Aşama 1 kapandı: PR #2 (`DEC-014`..`DEC-017`) onaylandı ve `main`'e birleşti
 ## Bilinen sorunlar
 
 - Windows Git `schannel` TLS hatası (`SEC_E_UNTRUSTED_ROOT`) nedeniyle bu repoda `http.sslBackend=openssl` kullanılıyor.
-- ITAD API key `.env` içine eklendi; sohbete sızdığı için panelden yenilenmesi (rotate) önerildi.
+- ITAD API anahtarı sohbete sızmıştı, 01-01-2027'de yenilendi (çözüldü). Anahtar yalnızca `.env` içinde durur.
 
 ## Sıradaki adım
 
-1. Şema PR'ını aç, Bilal onaylayınca `main`'e birleştir.
-2. Aşama 3: repo iskeleti (`pyproject.toml`, `uv`, `pytest`), Neon'da tablolar, ilk collector.
+1. Şema PR'ı (PR #3) açıldı, Bilal onaylayınca `main`'e birleştir.
+2. Aşama 3 (04-01-2027 haftasında başlanacak): repo iskeleti (`pyproject.toml`, `uv`, `pytest`), Neon'da tablolar, ilk collector.
 
 ## Diğerine notlar
 
