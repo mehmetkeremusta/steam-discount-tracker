@@ -1,6 +1,6 @@
 # roadmap.md: Plan
 
-Sahibi: ortak (Kerem + Bilal) · Son güncelleme: 2026-12-12
+Sahibi: ortak (Kerem + Bilal) · Son güncelleme: 2027-01-01
 
 **Kritik kurallar**
 - Bu dosya planı tutar, anlık durumu tutmaz. Güncel ilerleme `memory/kerem.md` ve `memory/bilal.md` dosyalarındadır.
@@ -28,8 +28,8 @@ Sahibi: ortak (Kerem + Bilal) · Son güncelleme: 2026-12-12
 
 **Bağımlılık:** Aşama 1 (veri depolama kararı).
 
-- [ ] `SCHEMA.md` içindeki tipleri seçilen veritabanına göre kesinleştir (Kerem).
-- [ ] `SCHEMA.md` içindeki `TODO: doğrulanmalı` maddelerini kapat (Kerem).
+- [x] `SCHEMA.md` içindeki tipleri seçilen veritabanına göre kesinleştir (Kerem).
+- [x] `SCHEMA.md` içindeki `TODO: doğrulanmalı` maddelerini kapat (Kerem).
 - [ ] Şema PR'ını incele ve onayla (Bilal).
 
 ## Aşama 3: İlk collector ve sınırlı oyun listesi
