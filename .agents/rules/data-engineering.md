@@ -39,7 +39,7 @@ Sahibi: Kerem · Son güncelleme: 2026-12-11
 
 - `initial` ve `final` alanlarını alt birim cinsinden tamsayı olarak sakla. Formatlı metni (`final_formatted`) parse etme ve saklama.
 - Para birimini yanıttaki `currency` alanından oku. Ülkeye göre varsayma, `cc` ve `currency` ayrı kolonlardır.
-- `collected_at` değeri çalışmanın başlangıç zamanıdır (`collection_runs.started_at`). Aynı çalışmanın tüm kayıtlarında aynıdır.
+- Steam collector'ında `collected_at` değeri çalışmanın başlangıç zamanıdır (`collection_runs.started_at`). Aynı çalışmanın tüm kayıtlarında aynıdır. ITAD aktarımı için kural farklıdır, bkz. `docs/SCHEMA.md`.
 - `price_overview` olmayan yanıt `price_history`'ye yazılmaz, `ingestion_errors`'a `no_price_overview` olarak yazılır.
 - `final_price = 0` yalnızca `discount_percent = 100` ise geçerlidir. Aksi halde `invalid_price` olarak `ingestion_errors`'a yaz.
 - `discount_percent` 0 ile 100 arasında olmalı.
